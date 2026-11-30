@@ -11,6 +11,7 @@ import { parseArgs, promisify } from "node:util";
 import {
   applyKit,
   findKit,
+  getWarnings,
   type KitOptions,
   validateGitHub,
   validateHomepage,
@@ -239,6 +240,8 @@ try {
 } catch (error) {
   fail((error as Error).message);
 }
+
+for (const warning of getWarnings(kit, options)) p.log.warn(warning);
 
 if (interactive) {
   const dirty = await run("git", ["status", "--porcelain"], { cwd: kit.root })

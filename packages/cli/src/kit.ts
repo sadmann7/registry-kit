@@ -137,6 +137,26 @@ export function validateOptions(kit: Kit, options: KitOptions) {
   if (errors.length > 0) throw new Error(errors.join("\n"));
 }
 
+// The style `shadcn init --defaults` writes to a new project's components.json.
+const SHADCN_DEFAULT_BASE = "base";
+const SHADCN_DEFAULT_STYLE = "nova";
+
+export function getWarnings(kit: Kit, options: KitOptions) {
+  const removeBases = kit.bases.filter(
+    (base) => !options.bases.includes(base.name),
+  );
+  const shadcnDefault = removeBases.find(
+    (base) => base.name === SHADCN_DEFAULT_BASE,
+  );
+  const keep = options.bases[0];
+  return [
+    removeBases.length > 0 &&
+      `Deletes the ${removeBases.map((base) => base.title).join(" and ")} ${removeBases.length === 1 ? "base and its" : "bases and their"} items: ${removeBases.map((base) => `apps/web/src/registry/bases/${base.name}`).join(", ")}.`,
+    shadcnDefault &&
+      `shadcn init --defaults makes projects on ${shadcnDefault.name}-${SHADCN_DEFAULT_STYLE}, so without ${shadcnDefault.title}, installing from this registry answers 404 for them. They need a base it builds, like ${keep}-${SHADCN_DEFAULT_STYLE}.`,
+  ].filter((warning): warning is string => typeof warning === "string");
+}
+
 function getUnknown(values: string[], options: Option[], label: string) {
   const names = options.map((option) => option.name);
   return values
