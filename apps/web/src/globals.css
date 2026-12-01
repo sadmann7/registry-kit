@@ -22,6 +22,10 @@
   .cn-font-heading {
     @apply font-heading;
   }
+
+  .cn-rtl-flip {
+    @apply rtl:rotate-180;
+  }
 }
 
 @theme inline {

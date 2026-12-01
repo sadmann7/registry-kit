@@ -14,7 +14,7 @@ Give each element a `cn-*` marker where its look changes between styles, and kee
 
 Write markers as plain strings in `className`, a `cn()` argument, or a `cva()` base or variant. The build can't compile one inside a condition, a variable or `compoundVariants`.
 
-- Use logical classes, like `start-0` and `ps-6`, so the item works in RTL. Add `cn-rtl-flip` to anything that should mirror, like an arrow icon.
+- Use logical classes, like `start-0` and `ps-6`, so the item works in RTL. Add `cn-rtl-flip` to anything that should mirror, like an arrow icon. It rotates by 180 degrees, so mirror a diagonal arrow with `rtl:-scale-x-100` instead.
 - Use `IconPlaceholder` with a name for every icon library, not an icon import.
 - Add `cn-font-heading` to titles, so they take the project's heading font, and `cn-menu-target cn-menu-translucent` to menu popups, so they follow its menu color.
 - Import other files with `@/registry/bases/{base}/...`, like `@/registry/bases/radix/ui/button`.

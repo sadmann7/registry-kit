@@ -335,6 +335,7 @@ function Menu({ menuColor }: { menuColor: DesignSystem["menuColor"] }) {
             <span
               data-slot="dropdown-menu-shortcut"
               className="cn-dropdown-menu-shortcut"
+              dir="ltr"
             >
               {item.shortcut}
             </span>
