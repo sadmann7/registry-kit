@@ -11,7 +11,13 @@ import path from "node:path";
 import { afterEach, beforeEach, test } from "node:test";
 import { promisify } from "node:util";
 
-import { applyKit, findKit, type Kit, type KitOptions } from "./kit.ts";
+import {
+  applyKit,
+  findKit,
+  getWarnings,
+  type Kit,
+  type KitOptions,
+} from "./kit.ts";
 
 const ROOT = path.resolve(import.meta.dirname, "../../..");
 const REGISTRY = "apps/web/src/registry";
@@ -219,6 +225,29 @@ test("invalid options change nothing", async () => {
     await assert.rejects(applyKit(kit, getOptions(options)));
   }
   assert.equal(await read(`${REGISTRY}/config.ts`), before);
+});
+
+test("warns about the bases it deletes and a missing shadcn default", (t) => {
+  assert.deepEqual(getWarnings(kit, getOptions()), []);
+
+  const keep = kit.bases.find((base) => base.name !== "base");
+  if (!keep || !kit.bases.some((base) => base.name === "base")) {
+    t.skip("needs the base base and one other");
+    return;
+  }
+  const warnings = getWarnings(kit, getOptions({ bases: [keep.name] })).join(
+    "\n",
+  );
+  for (const base of kit.bases.filter((base) => base !== keep))
+    assert.match(warnings, new RegExp(`bases/${base.name}\\b`));
+  assert.match(warnings, /shadcn init --defaults/);
+  assert.match(warnings, /base-nova/);
+  assert.match(warnings, /404/);
+
+  assert.doesNotMatch(
+    getWarnings(kit, getOptions({ bases: ["base"] })).join("\n"),
+    /shadcn init --defaults/,
+  );
 });
 
 test("--help lists the bases and styles", async () => {
