@@ -16,7 +16,7 @@
     "registry:build": "pnpm -F web registry:build",
     "registry:sync": "pnpm -F web registry:sync",
     "registry:test": "pnpm -F web registry:test",
-    "lint": "oxlint .",
+    "lint": "oxlint --max-warnings 0 .",
     "format": "oxfmt --write",
     "format:check": "oxfmt --check",
     "lint:fix": "oxlint --fix .",
