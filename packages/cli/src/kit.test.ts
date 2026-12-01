@@ -141,7 +141,8 @@ test("keeps a removed base's package when the site imports it", async () => {
   const pkg = await readJson<{ dependencies: Record<string, string> }>(
     "apps/web/package.json",
   );
-  for (const base of remove) assert.ok(base.package! in pkg.dependencies);
+  for (const base of remove)
+    assert.ok((base.package as string) in pkg.dependencies);
 });
 
 test("renames the registry, its dependencies and the site", async () => {

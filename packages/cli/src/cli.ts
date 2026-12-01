@@ -14,9 +14,9 @@ import {
   type KitOptions,
   validateGitHub,
   validateHomepage,
-  validateOwnHomepage,
   validateName,
   validateOptions,
+  validateOwnHomepage,
 } from "./kit.ts";
 
 const HELP = `Usage: pnpm registry:init [options]

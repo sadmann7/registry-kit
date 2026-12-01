@@ -113,6 +113,12 @@
   },
   "overrides": [
     {
+      "files": ["**/*.test.ts"],
+      "rules": {
+        "typescript/no-floating-promises": "off"
+      }
+    },
+    {
       "files": ["apps/web/src/registry/**"],
       "rules": {
         "nextjs/no-img-element": "off",
