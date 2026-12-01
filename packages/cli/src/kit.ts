@@ -240,6 +240,16 @@ export async function applyKit(kit: Kit, options: KitOptions) {
     }
   }
 
+  // An item named like a script, such as `registry`, leaves that script's
+  // tests alone.
+  if (!options.examples) {
+    const scripts = path.join(kit.root, "apps/web/scripts");
+    for (const item of kit.items) {
+      if (!(await exists(path.join(scripts, `${item}.ts`))))
+        removals.push(path.join(scripts, `${item}.test.ts`));
+    }
+  }
+
   for (const base of options.bases) {
     const basePath = path.join(registryPath, "bases", base);
     const registryFile = path.join(basePath, "registry.json");
