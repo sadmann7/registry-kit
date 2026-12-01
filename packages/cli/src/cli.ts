@@ -11,6 +11,8 @@ import { parseArgs, promisify } from "node:util";
 import {
   applyKit,
   findKit,
+  getWarnings,
+  type Kit,
   type KitOptions,
   validateGitHub,
   validateHomepage,
@@ -19,7 +21,8 @@ import {
   validateOptions,
 } from "./kit.ts";
 
-const HELP = `Usage: pnpm registry:init [options]
+function getHelp(kit?: Kit) {
+  return `Usage: pnpm registry:init [options]
 
 Trims this registry-kit to the bases, styles and items your registry needs.
 Prompts for anything not passed as a flag.
@@ -29,8 +32,8 @@ Options:
   --homepage <url>      Where the registry is served
   --github <url>        The repository the site links to (default: the
                         origin remote, if it's on GitHub)
-  --bases <list>        Comma-separated bases to keep
-  --styles <list>       Comma-separated styles to keep
+  --bases <list>        Comma-separated bases to keep${listNames(kit?.bases)}
+  --styles <list>       Comma-separated styles to keep${listNames(kit?.styles)}
   --no-examples         Remove every item, to start the registry empty
   --no-install          Skip pnpm install after removing dependencies
   -y, --yes             Use the current value for anything not passed, and
@@ -38,6 +41,12 @@ Options:
                         terminal, like in CI
   --cwd <dir>           The registry-kit checkout (default: current directory)
   -h, --help            Show this help`;
+}
+
+function listNames(options?: { name: string }[]) {
+  if (!options) return "";
+  return `, from:\n${" ".repeat(24)}${options.map((option) => option.name).join(", ")}`;
+}
 
 const run = promisify(execFile);
 
@@ -57,8 +66,9 @@ const { values: flags } = parseArgs({
   },
 });
 
+// The lists come from the checkout, since `registry:init` may have trimmed it.
 if (flags.help) {
-  console.log(HELP);
+  console.log(getHelp(await findKit(flags.cwd).catch(() => undefined)));
   process.exit(0);
 }
 
@@ -239,6 +249,8 @@ try {
 } catch (error) {
   fail((error as Error).message);
 }
+
+for (const warning of getWarnings(kit, options)) p.log.warn(warning);
 
 if (interactive) {
   const dirty = await run("git", ["status", "--porcelain"], { cwd: kit.root })
