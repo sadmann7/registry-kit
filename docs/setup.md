@@ -19,6 +19,8 @@ pnpm registry:init
 
 It then removes the bases, styles, items and dependencies you didn't keep. Run it on a clean working tree so you can review the changes with git.
 
+Keep `base` if projects made with `shadcn init --defaults` should install from your registry. Those projects use `base-nova`, and a registry without Base UI answers 404 for them.
+
 ## Run it without prompts
 
 Every prompt has a flag, for scripts and CI:
@@ -42,6 +44,8 @@ pnpm registry:init --name acme --homepage https://acme.com \
 | `--cwd`         | The registry-kit checkout, if not the current directory        |
 
 `--yes` is required outside a terminal, like in CI.
+
+`--bases` takes `base` (Base UI), `radix` (Radix UI) and `aria` (React Aria). `--styles` takes `vega`, `nova`, `maia`, `lyra`, `mira`, `luma`, `sera` and `rhea`. `pnpm registry:init --help` lists the ones your checkout still has, from `apps/web/src/registry/config.ts`.
 
 ## The homepage
 
