@@ -59,6 +59,7 @@ function StatCardDelta({
           hugeicons="ArrowUpRight01Icon"
           phosphor="ArrowUpRightIcon"
           remixicon="RiArrowRightUpLine"
+          className="rtl:-scale-x-100"
         />
       ) : (
         <IconPlaceholder
@@ -67,6 +68,7 @@ function StatCardDelta({
           hugeicons="ArrowDownRight01Icon"
           phosphor="ArrowDownRightIcon"
           remixicon="RiArrowRightDownLine"
+          className="rtl:-scale-x-100"
         />
       )}
       <span className="sr-only">{trend === "up" ? "Up" : "Down"}</span>
