@@ -14,7 +14,7 @@ Give each element a `cn-*` marker where its look changes between styles, and kee
 
 Write markers as plain strings in `className`, a `cn()` argument, or a `cva()` base or variant. The build can't compile one inside a condition, a variable or `compoundVariants`.
 
-- Use logical classes, like `start-0` and `ps-6`, so the item works in RTL. Add `cn-rtl-flip` to anything that should mirror, like an arrow icon.
+- Use logical classes, like `start-0` and `ps-6`, so the item works in RTL. Add `cn-rtl-flip` to anything that should mirror, like an arrow icon. It rotates by 180 degrees, so mirror a diagonal arrow with `rtl:-scale-x-100` instead.
 - Use `IconPlaceholder` with a name for every icon library, not an icon import.
 - Add `cn-font-heading` to titles, so they take the project's heading font, and `cn-menu-target cn-menu-translucent` to menu popups, so they follow its menu color.
 - Import other files with `@/registry/bases/{base}/...`, like `@/registry/bases/radix/ui/button`.
@@ -94,3 +94,5 @@ pnpm registry:test
 - `homepage` isn't an origin, like `https://acme.com`
 
 `registry:test` installs every item into an RTL project for every base and style, for every icon library, and with each `components.json` option the CLI changes source for, like `tsx: false`, `menuColor` and custom aliases, with `shadcn add --dry-run`. It catches what only shows up on install, like an icon left without a name for the project's library. It needs network access, since items pull shadcn/ui's primitives from ui.shadcn.com.
+
+Unit tests for an item go in `apps/web/scripts/{name}.test.ts`, like `format.test.ts`, so `registry:init --no-examples` removes them with the item.

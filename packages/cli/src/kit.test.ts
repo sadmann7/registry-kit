@@ -13,8 +13,9 @@ import { applyKit, findKit, type Kit, type KitOptions } from "./kit.ts";
 
 const ROOT = path.resolve(import.meta.dirname, "../../..");
 const REGISTRY = "apps/web/src/registry";
-// The site's sources, which `applyKit` reads, edits and scans for imports.
-const FILES = ["apps/web/src", "apps/web/package.json"];
+// The site's sources and scripts, which `applyKit` reads, edits, scans for
+// imports and removes items' tests from.
+const FILES = ["apps/web/src", "apps/web/scripts", "apps/web/package.json"];
 
 let root: string;
 let kit: Kit;
@@ -191,6 +192,10 @@ test("without examples, removes every item and style rule", async () => {
 
   const lock = await readJson<{ files: string[] }>(`${REGISTRY}/shadcn.json`);
   assert.ok(lock.files.every((file) => !file.startsWith("bases/")));
+
+  const scripts = await fs.readdir(path.join(root, "apps/web/scripts"));
+  for (const item of kit.items)
+    assert.ok(!scripts.includes(`${item}.test.ts`), `${item}.test.ts`);
 });
 
 test("invalid options change nothing", async () => {
