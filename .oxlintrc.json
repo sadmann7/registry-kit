@@ -51,7 +51,14 @@
     "typescript/consistent-return": "off",
     "typescript/no-unnecessary-boolean-literal-compare": "warn",
     "typescript/no-unnecessary-type-parameters": "warn",
-    "typescript/no-floating-promises": "warn",
+    "typescript/no-floating-promises": [
+      "warn",
+      {
+        "allowForKnownSafeCalls": [
+          { "from": "package", "name": "test", "package": "node:test" }
+        ]
+      }
+    ],
     "typescript/restrict-template-expressions": "warn",
     "typescript/no-redundant-type-constituents": "warn",
     "typescript/no-useless-default-assignment": "warn",
@@ -112,12 +119,6 @@
     "registry-kit/no-low-value-comments": "error"
   },
   "overrides": [
-    {
-      "files": ["**/*.test.ts"],
-      "rules": {
-        "typescript/no-floating-promises": "off"
-      }
-    },
     {
       "files": ["apps/web/src/registry/**"],
       "rules": {
