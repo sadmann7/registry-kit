@@ -4,10 +4,12 @@
 //   node --test
 
 import assert from "node:assert/strict";
+import { execFile } from "node:child_process";
 import { promises as fs } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, test } from "node:test";
+import { promisify } from "node:util";
 
 import {
   applyKit,
@@ -19,8 +21,9 @@ import {
 
 const ROOT = path.resolve(import.meta.dirname, "../../..");
 const REGISTRY = "apps/web/src/registry";
-// The site's sources, which `applyKit` reads, edits and scans for imports.
-const FILES = ["apps/web/src", "apps/web/package.json"];
+// The site's sources and scripts, which `applyKit` reads, edits, scans for
+// imports and removes items' tests from.
+const FILES = ["apps/web/src", "apps/web/scripts", "apps/web/package.json"];
 
 let root: string;
 let kit: Kit;
@@ -196,6 +199,10 @@ test("without examples, removes every item and style rule", async () => {
 
   const lock = await readJson<{ files: string[] }>(`${REGISTRY}/shadcn.json`);
   assert.ok(lock.files.every((file) => !file.startsWith("bases/")));
+
+  const scripts = await fs.readdir(path.join(root, "apps/web/scripts"));
+  for (const item of kit.items)
+    assert.ok(!scripts.includes(`${item}.test.ts`), `${item}.test.ts`);
 });
 
 test("invalid options change nothing", async () => {
@@ -241,4 +248,22 @@ test("warns about the bases it deletes and a missing shadcn default", (t) => {
     getWarnings(kit, getOptions({ bases: ["base"] })).join("\n"),
     /shadcn init --defaults/,
   );
+});
+
+test("--help lists the bases and styles", async () => {
+  const { stdout } = await promisify(execFile)(process.execPath, [
+    path.join(import.meta.dirname, "cli.ts"),
+    "--help",
+    "--cwd",
+    root,
+  ]);
+  for (const { name } of [...kit.bases, ...kit.styles])
+    assert.match(stdout, new RegExp(`\\b${name}\\b`));
+});
+
+// Checks one way only, since `registry:init` trims config.ts but not the docs.
+test("the setup docs list every base and style", async () => {
+  const docs = await fs.readFile(path.join(ROOT, "docs/setup.md"), "utf8");
+  for (const { name } of [...kit.bases, ...kit.styles])
+    assert.ok(docs.includes(`\`${name}\``), name);
 });

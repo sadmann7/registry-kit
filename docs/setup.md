@@ -45,6 +45,8 @@ pnpm registry:init --name acme --homepage https://acme.com \
 
 `--yes` is required outside a terminal, like in CI.
 
+`--bases` takes `base` (Base UI), `radix` (Radix UI) and `aria` (React Aria). `--styles` takes `vega`, `nova`, `maia`, `lyra`, `mira`, `luma`, `sera` and `rhea`. `pnpm registry:init --help` lists the ones your checkout still has, from `apps/web/src/registry/config.ts`.
+
 ## The homepage
 
 Items that depend on your other items are published with URLs under `homepage`, like `https://acme.com/r/base-nova/use-copy-to-clipboard.json`. That lets projects install them whatever namespace they gave your registry. So `homepage` has to be the origin your registry is served from, with no path, and `registry:init` and the build both reject anything else.
