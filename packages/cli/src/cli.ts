@@ -16,9 +16,9 @@ import {
   type KitOptions,
   validateGitHub,
   validateHomepage,
-  validateOwnHomepage,
   validateName,
   validateOptions,
+  validateOwnHomepage,
 } from "./kit.ts";
 
 function getHelp(kit?: Kit) {

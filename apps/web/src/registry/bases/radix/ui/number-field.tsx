@@ -48,7 +48,7 @@ function parseNumber(text: string, formatter: Intl.NumberFormat) {
   }).format(9876543210);
 
   let normalized = text.replaceAll("−", "-");
-  for (const [index, digit] of [...digits].entries())
+  for (const [index, digit] of Array.from(digits).entries())
     normalized = normalized.replaceAll(digit, String(9 - index));
   if (group) normalized = normalized.replaceAll(group, "");
   normalized = normalized.replaceAll(decimal, ".").replace(/[^\d.-]/g, "");
