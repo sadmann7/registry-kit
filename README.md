@@ -6,7 +6,7 @@ A starter for [shadcn registries](https://ui.shadcn.com/docs/registry) that buil
 
 ## Features
 
-- **3 bases:** Base UI, Radix UI and React Aria
+- **4 bases:** Base UI, Radix UI, React Aria and UI SDK
 - **8 styles:** Vega, Nova, Maia, Lyra, Mira, Luma, Sera and Rhea, matching shadcn/ui's
 - **RTL:** logical classes in the source, which the shadcn CLI converts on install
 - **Fallbacks:** projects on a style you don't build get your Nova build, not a 404

@@ -22,6 +22,7 @@ import {
   type BaseName,
   BASES,
   DEFAULT_STYLE,
+  getStyleBase,
   LEGACY_STYLES,
   resolveStyle,
   STYLES,
@@ -234,7 +235,8 @@ try {
     const otherAliases = Object.values(ALIASES).filter(
       (alias) => !aliases.includes(alias),
     );
-    const base = resolveStyle(style)?.split("-")[0];
+    const build = resolveStyle(style);
+    const base = build ? getStyleBase(build) : undefined;
     const registry = registries.find((entry) => entry.base === base)?.registry;
     if (!registry) {
       failures.push(`${name}: no build to install from`);

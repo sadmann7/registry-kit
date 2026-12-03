@@ -9,7 +9,12 @@ import { pathToFileURL } from "node:url";
 const CONFIG_FILE = "apps/web/src/registry/config.ts";
 const SITE_FILE = "apps/web/src/lib/site.ts";
 
-type Option = { name: string; title: string; package?: string };
+type Option = {
+  name: string;
+  title: string;
+  packages?: readonly string[];
+  skills?: readonly string[];
+};
 
 type Registry = {
   name: string;
@@ -239,6 +244,33 @@ export async function applyKit(kit: Kit, options: KitOptions) {
 
   for (const base of removeBases)
     removals.push(path.join(registryPath, "bases", base.name));
+
+  const removeSkills = removeBases.flatMap((base) => base.skills ?? []);
+  if (removeSkills.length > 0) {
+    const skillsPath = path.join(kit.root, ".agents/skills");
+    const keepSkills = (
+      await fs.readdir(skillsPath).catch(() => [] as string[])
+    ).filter((skill) => !removeSkills.includes(skill));
+    for (const skill of removeSkills)
+      removals.push(path.join(skillsPath, skill));
+    if (keepSkills.length === 0)
+      removals.push(skillsPath, path.join(kit.root, ".claude/skills"));
+
+    const agentsFile = path.join(kit.root, "AGENTS.md");
+    const agents = await fs.readFile(agentsFile, "utf8").catch(() => null);
+    if (agents !== null) {
+      writes.set(
+        agentsFile,
+        keepSkills.length === 0
+          ? agents.replace(/^## Skills\n[^]*?(?=^## |(?![^]))/m, "")
+          : removeSkills.reduce(
+              (text, skill) =>
+                text.replace(new RegExp(`^- \`${skill}\`:.*\n`, "m"), ""),
+              agents,
+            ),
+      );
+    }
+  }
   for (const style of removeStyles)
     removals.push(path.join(registryPath, "styles", `style-${style.name}.css`));
 
@@ -337,7 +369,7 @@ export async function applyKit(kit: Kit, options: KitOptions) {
     packageFile,
   );
   // The site can import a base's library outside the base, which keeps it.
-  const basePackages = removeBases.flatMap((base) => base.package ?? []);
+  const basePackages = removeBases.flatMap((base) => base.packages ?? []);
   const imported = await getImportedPackages(
     path.join(kit.root, "apps/web/src"),
     [
@@ -451,8 +483,10 @@ async function readJson<T>(file: string): Promise<T> {
   return JSON.parse(await fs.readFile(file, "utf8")) as T;
 }
 
+// A skill's link into node_modules dangles until the first install, and still
+// counts.
 async function exists(file: string) {
-  return fs.access(file).then(
+  return fs.lstat(file).then(
     () => true,
     () => false,
   );

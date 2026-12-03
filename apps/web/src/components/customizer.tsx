@@ -81,7 +81,7 @@ interface Option {
 
 type IconProps = { className?: string };
 
-const BASE_ORDER: readonly string[] = ["base", "aria", "radix"];
+const BASE_ORDER: readonly string[] = ["base", "aria", "ui-sdk", "radix"];
 
 const ICON_SAMPLES: Record<IconLibraryName, React.ComponentType<IconProps>[]> =
   {
@@ -645,7 +645,7 @@ function Segmented({
           key={option.value}
           value={option.value}
           disabled={option.disabled}
-          className="flex h-7 flex-1 cursor-default items-center justify-center rounded-md border border-transparent text-[12.5px] text-muted-foreground outline-none select-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 pointer-coarse:h-8.5 data-checked:border-input data-checked:bg-muted data-checked:font-medium data-checked:text-foreground data-disabled:pointer-events-none data-disabled:opacity-50"
+          className="flex h-7 flex-1 cursor-default items-center justify-center rounded-md border border-transparent text-[12.5px] whitespace-nowrap text-muted-foreground outline-none select-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 pointer-coarse:h-8.5 data-checked:border-input data-checked:bg-muted data-checked:font-medium data-checked:text-foreground data-disabled:pointer-events-none data-disabled:opacity-50"
         >
           {option.label}
         </Radio.Root>

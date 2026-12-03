@@ -22,8 +22,16 @@ import {
 const ROOT = path.resolve(import.meta.dirname, "../../..");
 const REGISTRY = "apps/web/src/registry";
 // The site's sources and scripts, which `applyKit` reads, edits, scans for
-// imports and removes items' tests from.
-const FILES = ["apps/web/src", "apps/web/scripts", "apps/web/package.json"];
+// imports and removes items' tests from, and the agent skills it removes with
+// a base.
+const FILES = [
+  "apps/web/src",
+  "apps/web/scripts",
+  "apps/web/package.json",
+  "AGENTS.md",
+  ".agents",
+  ".claude",
+];
 
 let root: string;
 let kit: Kit;
@@ -33,6 +41,8 @@ beforeEach(async () => {
   for (const file of FILES) {
     await fs.cp(path.join(ROOT, file), path.join(root, file), {
       recursive: true,
+      // Without node_modules, skill links dangle like in a fresh clone.
+      verbatimSymlinks: true,
       // Generated files aren't part of the checkout.
       filter: (source) => !source.includes("__generated__"),
     });
@@ -60,6 +70,13 @@ function read(file: string) {
 
 async function readJson<T>(file: string): Promise<T> {
   return JSON.parse(await read(file)) as T;
+}
+
+async function linkExists(file: string) {
+  return fs.lstat(path.join(root, file)).then(
+    () => true,
+    () => false,
+  );
 }
 
 async function importsPackage(name: string) {
@@ -124,25 +141,20 @@ test("removes the bases and styles that aren't kept", async () => {
     "apps/web/package.json",
   );
   // A package the site still imports outside the removed base stays.
-  for (const base of remove) {
-    if (!base.package) continue;
-    assert.equal(
-      base.package in pkg.dependencies,
-      await importsPackage(base.package),
-    );
+  for (const name of remove.flatMap((base) => base.packages ?? [])) {
+    assert.equal(name in pkg.dependencies, await importsPackage(name));
   }
 });
 
 test("keeps a removed base's package when the site imports it", async () => {
   const keep = kit.bases.at(-1)!;
   const remove = kit.bases.filter(
-    (base) => base.name !== keep.name && base.package,
+    (base) => base.name !== keep.name && base.packages,
   );
+  const packages = remove.flatMap((base) => base.packages ?? []);
   await fs.writeFile(
     path.join(root, "apps/web/src/lib/uses-removed-bases.ts"),
-    remove
-      .map((base) => `export * from "${base.package}/anything";\n`)
-      .join(""),
+    packages.map((name) => `export * from "${name}/anything";\n`).join(""),
   );
 
   await applyKit(kit, getOptions({ bases: [keep.name] }));
@@ -150,8 +162,40 @@ test("keeps a removed base's package when the site imports it", async () => {
   const pkg = await readJson<{ dependencies: Record<string, string> }>(
     "apps/web/package.json",
   );
-  for (const base of remove)
-    assert.ok((base.package as string) in pkg.dependencies);
+  for (const name of packages) assert.ok(name in pkg.dependencies);
+});
+
+test("removes a removed base's skills and their AGENTS.md lines", async () => {
+  const withSkills = kit.bases.filter((base) => base.skills?.length);
+  assert.ok(withSkills.length > 0);
+  for (const base of withSkills) {
+    for (const skill of base.skills!)
+      assert.ok(await linkExists(`.agents/skills/${skill}`), skill);
+  }
+  const keep = kit.bases.find((base) => !base.skills?.length)!;
+
+  await applyKit(kit, getOptions({ bases: [keep.name] }));
+
+  const agents = await read("AGENTS.md");
+  for (const skill of withSkills.flatMap((base) => base.skills!)) {
+    assert.equal(await linkExists(`.agents/skills/${skill}`), false);
+    assert.doesNotMatch(agents, new RegExp(`^- \`${skill}\`:`, "m"));
+  }
+  assert.equal(await linkExists(".claude/skills"), false);
+  assert.doesNotMatch(agents, /^## Skills$/m);
+  assert.match(agents, /^## Comments$/m);
+});
+
+test("keeps the skills of the bases it keeps", async () => {
+  const keep = kit.bases.filter((base) => base.skills?.length);
+  await applyKit(kit, getOptions({ bases: keep.map((base) => base.name) }));
+
+  const agents = await read("AGENTS.md");
+  for (const skill of keep.flatMap((base) => base.skills!)) {
+    assert.ok(await linkExists(`.agents/skills/${skill}`), skill);
+    assert.match(agents, new RegExp(`^- \`${skill}\`:`, "m"));
+  }
+  assert.ok(await linkExists(".claude/skills"));
 });
 
 test("renames the registry, its dependencies and the site", async () => {

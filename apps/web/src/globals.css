@@ -1,3 +1,6 @@
+/* UI SDK adds its own CSS to this layer, which has to come before all others. */
+@layer ui-sdk;
+
 @import "@registry-kit/ui/globals.css";
 
 @import "./registry/__generated__/styles.css" layer(base);

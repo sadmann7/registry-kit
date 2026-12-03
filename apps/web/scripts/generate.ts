@@ -61,7 +61,7 @@ async function getRegistriesModule() {
     imports.push(
       `import ${registry} from "@/registry/bases/${base}/registry.json";`,
     );
-    registries.push(`  ${base}: ${registry},`);
+    registries.push(`  ${JSON.stringify(base)}: ${registry},`);
 
     const demos = (
       await fs
@@ -81,7 +81,7 @@ async function getRegistriesModule() {
       );
       return `    "${item}": ${demo},`;
     });
-    examples.push(`  ${base}: {\n${entries.join("\n")}\n  },`);
+    examples.push(`  ${JSON.stringify(base)}: {\n${entries.join("\n")}\n  },`);
   }
 
   return `// ${HEADER}
