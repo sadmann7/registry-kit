@@ -17,7 +17,7 @@ pnpm registry:init
 - **Bases and styles:** the ones to build. Nova is always kept, since it's the fallback style.
 - **Example items:** keep them as a reference, or start empty
 
-It then removes the bases, styles, items and dependencies you didn't keep. Run it on a clean working tree so you can review the changes with git.
+It then removes the bases, styles, items, dependencies and agent skills you didn't keep. Run it on a clean working tree so you can review the changes with git.
 
 Keep `base` if projects made with `shadcn init --defaults` should install from your registry. Those projects use `base-nova`, and a registry without Base UI answers 404 for them.
 

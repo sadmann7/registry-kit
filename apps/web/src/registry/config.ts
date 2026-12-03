@@ -1,9 +1,10 @@
 // Shared by the site and the scripts in `scripts/`, which run on Node's
 // built-in TypeScript support, so keep this file free of imports.
 
-// `packages` are the libraries the base's components import. `pnpm
-// registry:init` removes them from the site's dependencies along with the
-// base, unless the site imports them elsewhere.
+// `packages` are the libraries the base's components import, and `skills` the
+// agent skills in `.agents/skills` for working on it. `pnpm registry:init`
+// removes both along with the base, unless the site imports a package
+// elsewhere.
 export const BASES = [
   { name: "base", title: "Base UI", packages: ["@base-ui/react"] },
   { name: "radix", title: "Radix UI", packages: ["radix-ui"] },
@@ -12,6 +13,7 @@ export const BASES = [
     name: "ui-sdk",
     title: "UI SDK",
     packages: ["@ui-sdk/react", "@ui-sdk/core"],
+    skills: ["ui-sdk"],
   },
 ] as const;
 
