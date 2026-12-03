@@ -9,7 +9,11 @@ import { pathToFileURL } from "node:url";
 const CONFIG_FILE = "apps/web/src/registry/config.ts";
 const SITE_FILE = "apps/web/src/lib/site.ts";
 
-type Option = { name: string; title: string; package?: string };
+type Option = {
+  name: string;
+  title: string;
+  packages?: readonly string[];
+};
 
 type Registry = {
   name: string;
@@ -337,7 +341,7 @@ export async function applyKit(kit: Kit, options: KitOptions) {
     packageFile,
   );
   // The site can import a base's library outside the base, which keeps it.
-  const basePackages = removeBases.flatMap((base) => base.package ?? []);
+  const basePackages = removeBases.flatMap((base) => base.packages ?? []);
   const imported = await getImportedPackages(
     path.join(kit.root, "apps/web/src"),
     [

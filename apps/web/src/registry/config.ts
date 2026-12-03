@@ -1,13 +1,18 @@
 // Shared by the site and the scripts in `scripts/`, which run on Node's
 // built-in TypeScript support, so keep this file free of imports.
 
-// `package` is the library the base's components import. `pnpm registry:init`
-// removes it from the site's dependencies along with the base, unless the
-// site imports it elsewhere.
+// `packages` are the libraries the base's components import. `pnpm
+// registry:init` removes them from the site's dependencies along with the
+// base, unless the site imports them elsewhere.
 export const BASES = [
-  { name: "base", title: "Base UI", package: "@base-ui/react" },
-  { name: "radix", title: "Radix UI", package: "radix-ui" },
-  { name: "aria", title: "React Aria", package: "react-aria-components" },
+  { name: "base", title: "Base UI", packages: ["@base-ui/react"] },
+  { name: "radix", title: "Radix UI", packages: ["radix-ui"] },
+  { name: "aria", title: "React Aria", packages: ["react-aria-components"] },
+  {
+    name: "ui-sdk",
+    title: "UI SDK",
+    packages: ["@ui-sdk/react", "@ui-sdk/core"],
+  },
 ] as const;
 
 // shadcn/ui's styles from before bases, which are Radix.
@@ -37,7 +42,7 @@ export const DIRECTIONS = ["ltr", "rtl"] as const;
 
 // The shadcn/ui commit the primitives in `bases/*/ui` and the styles in
 // `styles/shadcn` are synced from. Bump it and run `pnpm registry:sync`.
-export const SHADCN_REF = "8ab27715521cbd4f87ae6886cd989cbb678f6de7";
+export const SHADCN_REF = "6d83e152aab22f1dd7b39e7be82f2243a94943c2";
 
 // The build a project on `style` (like `radix-lyra` in components.json)
 // installs from, or null when there's none. An unbuilt style, including ones
@@ -47,14 +52,23 @@ export function resolveStyle(style: string) {
   const bases: readonly string[] = BASES.map((base) => base.name);
   const styles: readonly string[] = STYLES.map((style) => style.name);
   const legacy: readonly string[] = LEGACY_STYLES;
-  const [base, ...rest] = style.split("-");
-  const name = rest.join("-");
 
   if (legacy.includes(style)) {
     return bases.includes("radix") ? `radix-${DEFAULT_STYLE}` : null;
   }
-  if (!base || !bases.includes(base) || !name) return null;
+  const base = getStyleBase(style);
+  if (!base) return null;
+  const name = style.slice(base.length + 1);
   return styles.includes(name) ? style : `${base}-${DEFAULT_STYLE}`;
+}
+
+// The built base a style like `ui-sdk-lyra` belongs to. Base names can contain
+// a hyphen, so the style's name is whatever follows the base's.
+export function getStyleBase(style: string) {
+  return BASES.find(
+    (base) =>
+      style.startsWith(`${base.name}-`) && style.length > base.name.length + 1,
+  )?.name;
 }
 
 export type BaseName = (typeof BASES)[number]["name"];

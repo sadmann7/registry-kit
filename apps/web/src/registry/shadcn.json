@@ -1,5 +1,5 @@
 {
-  "ref": "8ab27715521cbd4f87ae6886cd989cbb678f6de7",
+  "ref": "6d83e152aab22f1dd7b39e7be82f2243a94943c2",
   "files": [
     "bases/aria/ui/button.tsx",
     "bases/aria/ui/card.tsx",
@@ -19,6 +19,12 @@
     "bases/radix/ui/input.tsx",
     "bases/radix/ui/label.tsx",
     "bases/radix/ui/separator.tsx",
+    "bases/ui-sdk/ui/button.tsx",
+    "bases/ui-sdk/ui/card.tsx",
+    "bases/ui-sdk/ui/field.tsx",
+    "bases/ui-sdk/ui/input.tsx",
+    "bases/ui-sdk/ui/label.tsx",
+    "bases/ui-sdk/ui/separator.tsx",
     "styles/shadcn/style-luma.css",
     "styles/shadcn/style-lyra.css",
     "styles/shadcn/style-maia.css",

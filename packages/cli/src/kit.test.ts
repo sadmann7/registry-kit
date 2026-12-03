@@ -124,25 +124,20 @@ test("removes the bases and styles that aren't kept", async () => {
     "apps/web/package.json",
   );
   // A package the site still imports outside the removed base stays.
-  for (const base of remove) {
-    if (!base.package) continue;
-    assert.equal(
-      base.package in pkg.dependencies,
-      await importsPackage(base.package),
-    );
+  for (const name of remove.flatMap((base) => base.packages ?? [])) {
+    assert.equal(name in pkg.dependencies, await importsPackage(name));
   }
 });
 
 test("keeps a removed base's package when the site imports it", async () => {
   const keep = kit.bases.at(-1)!;
   const remove = kit.bases.filter(
-    (base) => base.name !== keep.name && base.package,
+    (base) => base.name !== keep.name && base.packages,
   );
+  const packages = remove.flatMap((base) => base.packages ?? []);
   await fs.writeFile(
     path.join(root, "apps/web/src/lib/uses-removed-bases.ts"),
-    remove
-      .map((base) => `export * from "${base.package}/anything";\n`)
-      .join(""),
+    packages.map((name) => `export * from "${name}/anything";\n`).join(""),
   );
 
   await applyKit(kit, getOptions({ bases: [keep.name] }));
@@ -150,8 +145,7 @@ test("keeps a removed base's package when the site imports it", async () => {
   const pkg = await readJson<{ dependencies: Record<string, string> }>(
     "apps/web/package.json",
   );
-  for (const base of remove)
-    assert.ok((base.package as string) in pkg.dependencies);
+  for (const name of packages) assert.ok(name in pkg.dependencies);
 });
 
 test("renames the registry, its dependencies and the site", async () => {

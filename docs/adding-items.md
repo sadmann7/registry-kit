@@ -4,7 +4,7 @@ Every item has a copy in each base, a rule for each of its markers in Nova, and 
 
 ## 1. Write the source
 
-Add the item to each base, under `apps/web/src/registry/bases/{base,radix,aria}`, in `ui/`, `components/`, `hooks/` or `lib/`. Blocks that compose shadcn/ui primitives, like `login-form`, go in `components/`.
+Add the item to each base, under `apps/web/src/registry/bases/{base,radix,aria,ui-sdk}`, in `ui/`, `components/`, `hooks/` or `lib/`. Blocks that compose shadcn/ui primitives, like `login-form`, go in `components/`.
 
 Merge classes with `cn` from the [`cn`](https://www.npmjs.com/package/cn) npm package, not `@/lib/utils`, and list `"cn"` in the item's `dependencies`:
 
@@ -25,6 +25,7 @@ Write markers as plain strings in `className`, a `cn()` argument, or a `cva()` b
 - Add `cn-font-heading` to titles, so they take the project's heading font, and `cn-menu-target cn-menu-translucent` to menu popups, so they follow its menu color.
 - Import other files with `@/registry/bases/{base}/...`, like `@/registry/bases/radix/ui/button`.
 - React Aria components take `onPress` instead of `onClick` and have no `asChild`.
+- UI SDK parts change their element with `render`, like Base UI. They set their own `data-slot`, roles, ids for `aria-controls` and other ARIA references, and ignore yours, so pass those only to elements you render yourself.
 
 ### Icons
 
